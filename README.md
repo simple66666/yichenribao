@@ -53,6 +53,10 @@ npm run build
 
 ## 版本更新日志
 
+### v1.1.8
+- 升级 `.github/workflows/release.yml` 中的 `actions/checkout` 与 `actions/setup-node` 至 `@v7`（Node.js 24），消除 GitHub Actions 的 Node.js 20 弃用警告
+- 重构详情页分享面板布局（四项均匀居中排列）并接入真实功能：复制链接、复制分享文案、微博分享、QQ 分享
+
 ### v1.1.7
 - 更新 `README.md`，补充完整项目介绍、技术栈、本地运行/部署说明及版本更新日志
 

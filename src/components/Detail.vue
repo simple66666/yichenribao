@@ -46,7 +46,13 @@
         </div>
       </div>
       <!-- 分享面板 -->
-      <van-share-sheet v-model="showShare" title="立即分享给好友" :options="options" @select="onSelect"></van-share-sheet>
+      <van-share-sheet
+        v-model="showShare"
+        title="分享这篇文章"
+        :options="options"
+        class="custom-share-sheet"
+        @select="onSelect"
+      ></van-share-sheet>
   </div>
 </template>
 
@@ -83,20 +89,12 @@ export default {
       flag1: true,
       // 点击分享
       showShare: false,
-      // 分享图片数据
+      // 分享选项（均为网页端可用的实际功能）
       options: [
-        [
-          { name: '微信', icon: 'wechat' },
-          { name: '朋友圈', icon: 'wechat-moments' },
-          { name: '微博', icon: 'weibo' },
-          { name: 'QQ', icon: 'qq' },
-        ],
-        [
-          { name: '复制链接', icon: 'link' },
-          { name: '分享海报', icon: 'poster' },
-          { name: '二维码', icon: 'qrcode' },
-          { name: '小程序码', icon: 'weapp-qrcode' },
-        ],
+        { name: '复制链接', icon: 'link', action: 'copy-link' },
+        { name: '分享文案', icon: 'poster', action: 'copy-text' },
+        { name: '微博', icon: 'weibo', action: 'weibo' },
+        { name: 'QQ', icon: 'qq', action: 'qq' },
       ],
       // 点赞数量
       popularity: 0,
@@ -180,10 +178,49 @@ export default {
       this.flag1 = !this.flag1
       console.log(this.indexNum);
     },
-    // 点击分享触发
+    // 通用复制到剪贴板（兼容无 clipboard API 的环境）
+    copyToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          Toast.success(successMsg)
+        }).catch(() => {
+          this.fallbackCopy(text, successMsg)
+        })
+      } else {
+        this.fallbackCopy(text, successMsg)
+      }
+    },
+    fallbackCopy(text, successMsg) {
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      try {
+        document.execCommand('copy')
+        Toast.success(successMsg)
+      } catch (e) {
+        Toast.fail('复制失败，请手动复制')
+      }
+      document.body.removeChild(textarea)
+    },
+    // 点击分享触发实际动作
     onSelect(option) {
-      Toast(option.name);
-      this.showShare = false;
+      const shareUrl = (this.Content && this.Content.share_url) || window.location.href
+      const title = (this.Content && this.Content.title) || '知乎日报文章'
+      if (option.action === 'copy-link') {
+        this.copyToClipboard(shareUrl, '链接已复制')
+      } else if (option.action === 'copy-text') {
+        this.copyToClipboard(`《${title}》\n${shareUrl}`, '分享文案已复制，可直接粘贴给好友')
+      } else if (option.action === 'weibo') {
+        const url = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(title)}`
+        window.open(url, '_blank', 'noopener,noreferrer')
+      } else if (option.action === 'qq') {
+        const url = `https://connect.qq.com/widget/shareqq/index.html?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(title)}`
+        window.open(url, '_blank', 'noopener,noreferrer')
+      }
+      this.showShare = false
     },
     // 获取文章评论和点赞数量
     async getLike_Comments(){
@@ -534,8 +571,23 @@ export default {
         height: 100%;
     }
 
-    .van-share-sheet__options{
-      transform: translateX(100px);
+    ::v-deep .custom-share-sheet{
+      .van-share-sheet__options{
+        display: flex;
+        justify-content: space-around;
+        padding: 18px 12px 14px;
+      }
+      .van-share-sheet__option{
+        flex: 1;
+        align-items: center;
+      }
+      .van-share-sheet__icon{
+        margin: 0 auto;
+      }
+      .van-share-sheet__name{
+        margin-top: 8px;
+        font-size: 12px;
+      }
     }
 </style>
 
