@@ -1,0 +1,51 @@
+name: Auto Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies and build
+        run: |
+          npm install
+          npm run build
+
+      - name: Package dist archive
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          cd dist
+          zip -r "../yichenribao-${TAG}-dist.zip" .
+
+      - name: Extract tag release notes
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          git tag -l --format='%(contents)' "$TAG" > release_notes.md
+          if [ ! -s release_notes.md ]; then
+            echo "Release ${TAG}" > release_notes.md
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          gh release create "$TAG" "yichenribao-${TAG}-dist.zip" \
+            --title "$TAG" \
+            --notes-file release_notes.md
