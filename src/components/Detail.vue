@@ -10,10 +10,8 @@
                     <van-image  :src="Content.image" fit="cover"></van-image>
                     <!-- 底部渐变模糊 -->
                   <div class="footer">
-                      <div class="img"  :style="{
-                      background: '#' + item.image_hue.substr(2, 8) + 'd5',
-                      background: `
-                      linear-gradient(0,#${item.image_hue.substr(2, 8)},#${item.image_hue.substr(2, 8)}e6,#${item.image_hue.substr  (2, 8)}00)`,
+                      <div class="img" :style="{
+                        background: `linear-gradient(to top, #${item.image_hue.substr(2, 8)} 0%, #${item.image_hue.substr(2, 8)}e6 55%, #${item.image_hue.substr(2, 8)}00 100%)`
                       }">
                   </div>
             </div>
@@ -355,22 +353,27 @@ export default {
     color: white;
     text-align: left;
     position: relative;
+    overflow: hidden;
     
     .van-image{
-      // width: 100%;
-      // // height: 30vh;
-      // height: 100%;
-      // background-size:100% 100%;
-      // z-index: 1;
+      width: 100%;
+      height: 100%;
       position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
     }
     .title{
-        z-index: 999;
+        z-index: 10;
         position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 18px;
         font-size: 20px;
-        width: 95%;
-        letter-spacing: 2px;
-        transform: translate(10px,220px);
+        line-height: 1.4;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
   }
   .content-top{
@@ -467,17 +470,19 @@ export default {
   }
 
     .footer{
-        position: relative;
-        z-index: 999;
-        // background-color: pink;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 58%;
+        padding: 0;
+        margin: 0;
+        z-index: 2;
+        pointer-events: none;
     }
     .img{
         width: 100%;
-        height: 29vh;
-        position: absolute;
-        // transform: translateY(2500px);
-        transform: translateY(157px);
-        z-index: 9999;
+        height: 100%;
     }
 
     .content-inner{

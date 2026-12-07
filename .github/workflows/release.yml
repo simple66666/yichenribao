@@ -49,3 +49,20 @@ jobs:
           gh release create "$TAG" "yichenribao-${TAG}-dist.zip" \
             --title "$TAG" \
             --notes-file release_notes.md
+
+      - name: Backfill Releases for earlier v* tags
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for t in $(git tag -l 'v*' --sort=v:refname); do
+            if gh release view "$t" >/dev/null 2>&1; then
+              echo "Release $t already exists, skipping."
+            else
+              echo "Creating missing release for $t..."
+              git tag -l --format='%(contents)' "$t" > "notes-${t}.md"
+              if [ ! -s "notes-${t}.md" ]; then
+                echo "Release ${t}" > "notes-${t}.md"
+              fi
+              gh release create "$t" --title "$t" --notes-file "notes-${t}.md"
+            fi
+          done

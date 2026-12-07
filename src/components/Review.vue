@@ -1,5 +1,5 @@
 <template>
-  <div class="box">
+  <div class="box" :class="{ 'is-dark': isDark }">
     <van-nav-bar :title="this.numComments+'条评论'" left-arrow @click-left="onClickLeft" :placeholder="true" :fixed="true"/>
      <div class="CommentList-top" v-if="LongCommentsList.length > 0">
         <span>&nbsp&nbsp{{this.LongCommentsList.length}}条长评</span>
@@ -25,10 +25,6 @@
                 <span class="icon1" @click="addLike(index)">
                     <van-icon name="good-job-o" size="19px" :badge="item.likes" ref="icon1"/>
                     <van-icon name="good-job" size="17px" color="skyblue" :badge="item.likes + 1" class="addLike2" ref="icon2"/>
-                </span>
-                <!-- 评论按钮 -->
-                <span class="icon2" @click="writeDiscuss">
-                    <van-icon name="comment-o" size="19px"/>
                 </span>
             </div>
         </div>
@@ -58,32 +54,11 @@
                     <van-icon name="good-job-o" size="19px" :badge="item.likes" ref="icon1"/>
                     <van-icon name="good-job" size="17px" color="skyblue" :badge="item.likes + 1" class="addLike2" ref="icon2"/>
                 </span>
-                <!-- 评论按钮 -->
-                <span class="icon2" @click="writeDiscuss">
-                    <van-icon name="comment-o" size="19px"/>
-                </span>
             </div>
         </div>
     </div>
     <!-- 底部提示 -->
-    <div class="bottom-content">已显示全部内容</div>    
-    <!-- 发表评论 -->
-    <div class="discuss" @click="writeDiscuss">
-            <img :src="userAvatar" alt="">
-            <span>说说你的看法...</span>
-    </div>
-
-    <!-- 写评论的弹出层 -->
-    <!-- 点击我的消息右侧弹出层 -->
-    <van-popup v-model="show" position="right" :style="{ width: '100%' ,height: '100%',background: '#f6f6f6'}"  closeable
-    close-icon-position="top-left" class="popup" close-icon="arrow-left" >
-        <span class="pop-title">
-            <span>写点评</span>
-            <span>发布</span>
-        </span>
-        <van-field v-model="message" rows="2" autosize type="textarea" maxlength="200" placeholder="友善的评论是交流的起点..." show-word-limit class="text-content"
-        />
-    </van-popup>
+    <div class="bottom-content">已显示全部内容</div>
   </div>
 </template>
 
@@ -91,7 +66,7 @@
 import { mapState } from 'vuex'
 export default {
     computed: {
-        ...mapState(['userAvatar'])
+        ...mapState(['isDark'])
     },
     created() {
         this.getId()
@@ -108,10 +83,6 @@ export default {
             CommentsList: [],
             // 判断旗
             flag : true,
-            // 弹出层
-            show: false,
-            // 评论内容
-            message: '',
             // 长评内容
             LongCommentsList: []
         }
@@ -163,12 +134,6 @@ export default {
                 console.log('点赞',this.flag)
                 
             }
-            
-            
-        },
-        // 判断弹出层是否打开
-        writeDiscuss(){
-            this.show = true
         }
     },
 }
@@ -246,57 +211,25 @@ export default {
     .bottom-content{
         color: #c0c0c0;
         text-align: center;
-        // background-color: pink;
-        height: 40px;
-        line-height: 40px;
-        margin-bottom: 50px;
+        height: 44px;
+        line-height: 44px;
+        margin-bottom: 16px;
     }
 
-    .discuss{
-        height: 50px;
-        width: 100%;
-        background-color: #ebebeb;
-        bottom: 0;
-        position: fixed;
-        line-height: 50px;
-        padding-left: 10px;
-        transform: translateY(3px);
-        img{
-            height: 30px;
-            width: 30px;
-            border-radius: 50%;
-            
+    .box.is-dark{
+        background-color: #121212;
+        color: #e5e5e5;
+        min-height: 100vh;
+        ::v-deep .van-nav-bar{
+            background-color: #1c1c1e;
         }
-        span{
-            margin-left: 8px;
-            color: #989898;
+        ::v-deep .van-nav-bar__title,
+        ::v-deep .van-nav-bar .van-icon{
+            color: #f2f2f2;
+        }
+        .commentList{
+            border-top-color: #242426;
         }
     }
-
-    .popup{
-        color: black;
-        .pop-title{
-        height: 50px;
-        line-height: 50px;
-        // background-color: pink;
-        text-align: center;
-        font-weight: bold;
-        border-bottom: 1px solid #e5e5e5;
-        background-color: white;
-        display: block;
-        span:nth-child(2){
-            position: fixed;
-            right: 10px;
-            color: skyblue;
-            font-size: 14px;
-        }
-    }
-    }
-
-    .text-content{
-        background-color: #f6f6f6;
-    }
-
-   
 </style>
 

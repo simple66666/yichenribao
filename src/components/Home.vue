@@ -33,13 +33,9 @@
             <van-image fit='cover' :src="item.image"></van-image>
             <!-- 底部渐变模糊 -->
             <div class="footer">
-                <div class="img"  :style="{
-                    background: '#' + item.image_hue.substr(2, 8) + 'd5',
-                    background: `
-                    linear-gradient(0,#${item.image_hue.substr(2, 8)},#${item.image_hue.substr(2, 8)}e6,#${item.image_hue.substr(2, 8)}00)`,
-                    }">
-
-                </div>
+                <div class="img" :style="{
+                    background: `linear-gradient(to top, #${item.image_hue.substr(2, 8)} 0%, #${item.image_hue.substr(2, 8)}e6 55%, #${item.image_hue.substr(2, 8)}00 100%)`
+                }"></div>
             </div>
             <!-- 图片标题 -->
             <div class="swiper-title">{{item.title}}</div>
@@ -167,10 +163,19 @@ export default {
         this.bindScroll() //首次调用
         this.getNowHour() //获取当前小时数
         this.show5 = false
+        // 每分钟自动刷新时间与问候语
+        this.hourTimer = setInterval(() => {
+            this.getNowHour()
+            this.getTime()
+        }, 60000)
     },
     
     destroyed() {
         this.clearScroll()  //页面销毁之前 清除scroll事件
+        if (this.hourTimer) {
+            clearInterval(this.hourTimer)
+            this.hourTimer = null
+        }
     },
     mounted() {
         this.getNowHour()
@@ -217,6 +222,7 @@ export default {
             PageTop: 0,
             // 当前的小时时间
             hour: 0,
+            hourTimer: null,
         }
     },
     methods:{
@@ -564,6 +570,14 @@ export default {
         position: absolute;
         top: 0;
         left: 0;
+        display: block;
+    }
+    ::v-deep .van-image__img{
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
     }
     .swiper-title{
         z-index: 999;
@@ -829,8 +843,10 @@ export default {
         position: absolute;
         left: 0;
         right: 0;
-        bottom: 0;
-        height: 150px;
+        bottom: -1px;
+        height: 58%;
+        padding: 0;
+        margin: 0;
         z-index: 2;
         pointer-events: none;
     }
