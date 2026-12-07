@@ -4,7 +4,7 @@
     <div class="info-card">
       <div class="info-item">
         <span class="info-label">当前版本</span>
-        <span class="info-value version-badge">v1.1.6</span>
+        <span class="info-value version-badge">v1.1.7</span>
       </div>
       <div class="info-item repo-item">
         <span class="info-label">GitHub 开源地址</span>

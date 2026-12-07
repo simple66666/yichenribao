@@ -1,19 +1,89 @@
-# daily-paper
+# 逸尘日报（yichenribao）
 
-## Project setup
-```
+基于 **Vue 2 + Vant 2** 开发的知乎日报移动端 Web 应用，接入知乎日报官方 API，支持日间/夜间模式切换、本地更换头像与昵称、往期日报无限加载以及文章详情与评论阅读。
+
+- **开源仓库**：https://github.com/simple66666/yichenribao
+- **最新发行版**：https://github.com/simple66666/yichenribao/releases
+
+---
+
+## 主要功能
+
+- **首页日报**：轮播头条 + 今日日报列表 + 下拉刷新 + 触底自动加载往期日报 + 平滑回到顶部悬浮按钮
+- **实时问候语**：顶部状态栏根据当前时间段自动切换问候语与日期
+- **文章详情**：完整图文排版、左右滑动切换相邻文章、清爽底部栏（返回 / 评论数 / 分享）
+- **评论阅读**：支持查看文章长评与短评列表
+- **个性化定制**：侧边栏支持从本地选择图片更换头像（自动压缩持久化）、自定义昵称、全局日间/夜间模式切换
+
+## 技术栈
+
+- **框架**：Vue 2.6 + Vue Router 3 + Vuex 3
+- **UI 组件库**：Vant 2
+- **网络请求**：Axios（开发环境通过 `vue.config.js` 代理至知乎日报官方 API）
+- **样式与适配**：Less + `postcss-px-to-viewport`（375px 移动端视口适配）
+- **构建与发版**：Vue CLI 5 + GitHub Actions 自动构建打包与发版
+
+---
+
+## 本地运行
+
+### 1. 安装依赖
+
+```bash
 npm install
 ```
 
-### Compiles and hot-reloads for development
-```
+### 2. 启动本地开发服务
+
+```bash
 npm run serve
 ```
 
-### Compiles and minifies for production
-```
+启动后访问 `http://localhost:8080`，开发服务器会自动将 `/api` 请求代理至 `https://news-at.zhihu.com/api/4`。
+
+### 3. 生产环境打包
+
+```bash
 npm run build
 ```
 
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+打包产物输出在 `dist/` 目录。生产环境部署（如 Nginx）时，请将 `/api/` 反向代理到 `https://news-at.zhihu.com/api/4/`（并避免向下游透传 `X-Forwarded-Proto: http` 以防止知乎 CDN 触发 302 重定向）。
+
+---
+
+## 版本更新日志
+
+### v1.1.7
+- 更新 `README.md`，补充完整项目介绍、技术栈、本地运行/部署说明及版本更新日志
+
+### v1.1.6
+- 修复切回日间模式后详情页正文仍为黑底的问题，完善日/夜间模式正文配色
+- 消除详情页头图与正文之间的大片空白（移除多余偏移并隐藏冗余占位块）
+
+### v1.1.5
+- 关闭评论页发表评论功能（移除底部输入栏、回复图标与写评论弹窗），适配评论页夜间模式
+- 修复首页轮播图与详情页头图底部渐变露边错位问题
+- 为首页顶部日期与问候语增加每分钟自动刷新
+- 优化 GitHub Actions 自动发版工作流，自动补全历史版本发行版
+
+### v1.1.4
+- 新增 `.github/workflows/release.yml` 自动发版工作流，推送 `v*` 标签自动构建 `dist.zip` 并发布 GitHub Release
+
+### v1.1.3
+- 头像更换收口到相机角标，新增「点击更换昵称」并持久化保存
+- 删除侧边栏「我的收藏」与「消息中心」
+- 修复夜间模式在主页、顶部栏、列表、详情页等全站生效并持久化
+- 重构详情页底部状态栏，移除点赞与收藏按钮
+- 精简设置页，仅保留当前版本与 GitHub 开源地址
+
+### v1.1.2
+- 删除「证照中心」入口、路由及组件
+- 新增本地文件更换头像功能（Canvas 压缩并持久化）
+- 修复左上角日期换行溢出及 4 月文案错误，优化顶部状态栏与回到顶部按钮样式
+- 修复设置页「去好评」无反应问题，整体优化页面视觉样式
+
+### v1.1.1
+- 将失效的第三方接口切换为知乎日报官方 API（`https://news-at.zhihu.com/api/4`）
+- 配置本地 `/api` 开发代理并移除 `x-forwarded-*` 请求头解决 302 重定向与 CORS 问题
+- 修正首页、详情页、评论页接口路径、传参及详情数据结构解析
+- 添加 `no-referrer` 元标签保障知乎图片正常加载
