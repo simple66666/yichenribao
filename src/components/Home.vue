@@ -3,22 +3,24 @@
     <van-pull-refresh v-model="refreshing" @refresh="onRefresh">
       <div class="header">
           <!-- 头部导航栏 -->
-          <van-nav-bar :fixed="true" :placeholder="true" class="top1" style="background-color: red;">
+          <van-nav-bar :fixed="true" :placeholder="true" class="top1">
               <template #left>
-                  <!-- 左上角日期 -->
-                  <div class="header-left">
-                      <div>{{day}}</div>
-                      <div>{{month}}月</div>
+                  <div class="header-left-wrap">
+                      <!-- 左上角日期 -->
+                      <div class="header-left">
+                          <div class="header-day">{{day}}</div>
+                          <div class="header-month">{{month}}月</div>
+                      </div>
+                      <!-- 根据时间变化的提示词 -->
+                      <div class="header-left-2" ref="headerTime" v-if="hour > 6 && hour < 12">早上好!</div>
+                      <div class="header-left-2" ref="headerTime" v-else-if="hour >= 12 && hour < 18">知乎日报</div>
+                      <div class="header-left-2" ref="headerTime" v-else-if="hour >= 18 && hour < 23">晚上好!</div>
+                      <div class="header-left-2" ref="headerTime" v-else>深夜了~早点休息喔!</div>
                   </div>
-                  <!-- 根据时间变化的提示词 -->
-                  <div class="header-left-2" ref="headerTime" v-if="hour > 6 && hour < 12">早上好!</div>
-                  <div class="header-left-2" ref="headerTime" v-else-if="hour >= 12 && hour < 18">知乎日报</div>
-                  <div class="header-left-2" ref="headerTime" v-else-if="hour >= 18 && hour < 23">晚上好!</div>
-                  <div class="header-left-2" ref="headerTime" v-else>深夜了~早点休息喔!</div>
               </template>
               <template #right>
-                  <!-- 小图标 -->
-                  <img src="https://pica.zhimg.com/v2-46f9b4ae22f2ac98d3d19a7b6b829be7_l.jpg?source=8673f162" alt="" class="headers" @click="showPopup">
+                  <!-- 用户头像 -->
+                  <img :src="userAvatar" alt="用户头像" class="headers" @click="showPopup">
               </template>
           </van-nav-bar>
       </div>
@@ -77,8 +79,21 @@
      <van-popup v-model="show" position="right" :style="`background:${this.dayOrnight}; color:${this.TextColor};`"  closeable
   close-icon-position="top-left" class="popup" close-icon="arrow-left" >
      <div class="popup-top">
-        <img src="https://pica.zhimg.com/v2-46f9b4ae22f2ac98d3d19a7b6b829be7_l.jpg?source=8673f162" alt="">
+        <div class="avatar-wrapper" @click="triggerAvatarUpload" title="点击更换头像">
+            <img :src="userAvatar" alt="用户头像">
+            <span class="avatar-edit-badge">
+                <van-icon name="photograph" size="14" color="#fff" />
+            </span>
+        </div>
         <div class="popup-admin">天</div>
+        <div class="avatar-tip" @click="triggerAvatarUpload">点击更换头像</div>
+        <input
+            ref="avatarInput"
+            type="file"
+            accept="image/*"
+            class="avatar-file-input"
+            @change="onAvatarChange"
+        >
      </div>
      <!-- 我的收藏 -->
      <div class="popup-list" @click="showPopup2">
@@ -150,8 +165,8 @@
     </van-popup>
     
     <!-- 点击回到顶部按钮 -->
-    <div class="ball" @click="goBackTop" v-if="PageTop > 100">
-        <van-icon name="back-top" class="ball-icon" size="40"/>
+    <div class="ball" @click="goBackTop" v-if="PageTop > 100" title="回到顶部">
+        <van-icon name="arrow-up" class="ball-icon" size="20"/>
     </div>
   </div>
 </template>
@@ -182,7 +197,7 @@ export default {
     },
     // 计算属性
     computed:{
-    ...mapState(['ListContentAll','nowtime','EnterListAll','dayOrnight','TextColor'])
+    ...mapState(['ListContentAll','nowtime','EnterListAll','dayOrnight','TextColor','userAvatar'])
     },
     data(){
         return {
@@ -230,7 +245,7 @@ export default {
         }
     },
     methods:{
-        ...mapMutations(['setListContentAll','setTimeNow','setDayNight']),
+        ...mapMutations(['setListContentAll','setTimeNow','setDayNight','setUserAvatar']),
         async getContentList(){
             const { data: res} = await this.$http.get('/news/latest')
             console.log(res);
@@ -270,7 +285,7 @@ export default {
                 this.month = '三'
             }
             else if(month1 == 4){
-                this.month = '二'
+                this.month = '四'
             }
             else if(month1 == 5){
                 this.month = '五'
@@ -455,11 +470,58 @@ export default {
         onChange(index) {
             this.current = index;
         },
+        // 触发本地文件选择更换头像
+        triggerAvatarUpload(){
+            if (this.$refs.avatarInput) {
+                this.$refs.avatarInput.click()
+            }
+        },
+        // 处理本地头像文件上传并压缩保存
+        onAvatarChange(event){
+            const file = event.target.files && event.target.files[0]
+            if (!file) return
+            if (!file.type.startsWith('image/')) {
+                Toast.fail('请选择图片文件')
+                event.target.value = ''
+                return
+            }
+            const reader = new FileReader()
+            reader.onload = (e) => {
+                const img = new Image()
+                img.onload = () => {
+                    const maxSize = 300
+                    let width = img.width
+                    let height = img.height
+                    if (width > height && width > maxSize) {
+                        height = Math.round((height * maxSize) / width)
+                        width = maxSize
+                    } else if (height >= width && height > maxSize) {
+                        width = Math.round((width * maxSize) / height)
+                        height = maxSize
+                    }
+                    const canvas = document.createElement('canvas')
+                    canvas.width = width
+                    canvas.height = height
+                    const ctx = canvas.getContext('2d')
+                    ctx.drawImage(img, 0, 0, width, height)
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85)
+                    this.setUserAvatar(compressedDataUrl)
+                    Toast.success('头像更换成功')
+                }
+                img.onerror = () => {
+                    Toast.fail('图片读取失败，请重试')
+                }
+                img.src = e.target.result
+            }
+            reader.readAsDataURL(file)
+            event.target.value = ''
+        },
         //悬浮球回到顶部
         goBackTop(){
-            // console.log('页面整体高度',document.documentElement.scrollHeight);
-            // console.log('具体顶部距离',document.documentElement.scrollTop);
-            document.documentElement.scrollTop = 0
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            })
         },
         
         
@@ -471,129 +533,186 @@ export default {
     .box{
         width: 100%;
         height: auto;
-        
+        background-color: #ffffff;
+    }
+    .header{
+        ::v-deep .van-nav-bar{
+            height: 56px;
+            background-color: #ffffff;
+            box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
+        }
+        ::v-deep .van-nav-bar__placeholder{
+            height: 56px !important;
+        }
+        ::v-deep .van-nav-bar__content{
+            height: 56px;
+        }
+        ::v-deep .van-nav-bar__left{
+            padding: 0 14px;
+        }
+        ::v-deep .van-nav-bar__right{
+            padding: 0 14px;
+        }
+    }
+    .header-left-wrap{
+        display: flex;
+        align-items: center;
+        height: 100%;
     }
     .header-left{
-        border-right: 1px solid #989898;
-        width: 30px;
-        padding-right: 15px;
-        height: 30px;
-        line-height: 18px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-right: 1px solid #e5e5e5;
+        min-width: 44px;
+        padding-right: 12px;
+        margin-right: 12px;
+        line-height: 1.15;
         text-align: center;
-        margin-right: 8px;
-        font-size: 20px;
-        div:nth-child(2){
-            font-size: 12px;
+        white-space: nowrap;
+        .header-day{
+            font-size: 19px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        .header-month{
+            font-size: 11px;
+            font-weight: 500;
+            color: #666666;
+            margin-top: 2px;
+            white-space: nowrap;
         }
     }
     .header-left-2{
-        font-size: 21px;
-        font-weight: 500;
+        font-size: 18px;
+        font-weight: 600;
+        color: #1a1a1a;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
     }
 
     .my-swipe .van-swipe-item {
     color: #fff;
     font-size: 20px;
     text-align: left;
-    background-color: #39a9ed;
-    margin-bottom: 5px;
+    background-color: #1f2937;
     height: 300px;
     width: 100%;
     position: relative;
-    // 解决使用filters后的底部白边问题
     overflow: hidden;
     .van-image{
         width: 100%;
-        height: 350px;
-        // background-size:100% 100%;
+        height: 100%;
         z-index: 1;
-        position: absolute;     
+        position: absolute;
+        top: 0;
+        left: 0;
     }
-    
-    
     .swiper-title{
-        
         z-index: 999;
         position: absolute;
-        font-size: 18px;
-        font-weight: bold;
-        padding: 180px 15px 0px 15px;
-        width: 350px;
+        left: 16px;
+        right: 16px;
+        bottom: 38px;
+        font-size: 19px;
+        line-height: 1.38;
+        font-weight: 600;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
     .swiper-hint{
         z-index: 999;
-        position: relative;
-        font-size: 14px;
-        padding: 220px 15px 20px 15px;
-        width: 350px;
-        color: #e7dac9;
-        margin-top: 10px;
+        position: absolute;
+        left: 16px;
+        right: 88px;
+        bottom: 14px;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.85);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
-    
-
   }
     
     .custom-indicator span{
         display: block;
-        width: 1vw;
-        height: 1vw;
+        width: 5px;
+        height: 5px;
         border-radius: 50px;
-        background-color: gray;
+        background-color: rgba(255, 255, 255, 0.45);
         margin: 0 3px;
-        // position: absolute;
-        // position: absolute;
         z-index: 999;
+        transition: width 0.25s ease, background-color 0.25s ease;
     }
 
     .custom-indicator span.active{
-        background: rgb(255, 250, 250);
-        width: 4vw;
+        background: #ffffff;
+        width: 16px;
     }
      .custom-indicator {
     position: absolute;
-    right: 0px;
-    bottom: 15px;
-    padding: 2px 5px;
-    font-size: 12px;
-    // background: rgba(0, 0, 0, 0.1);
-    width: 20vw;
+    right: 14px;
+    bottom: 16px;
+    padding: 2px 4px;
     display: flex;
+    align-items: center;
+    z-index: 999;
   }
 
   .content-list{
-      
       width: 100%;
-      height: 90px;
+      min-height: 94px;
       display: flex;
-      padding: 12px 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
       box-sizing: border-box;
-      .content-left{    
-          flex: 9;
-          line-height: 23px;
-          div{
-              font-size: 14px;
-              font-weight: 500;
+      border-bottom: 1px solid #f2f2f2;
+      transition: background-color 0.2s ease;
+      cursor: pointer;
+      &:active{
+          background-color: #f7f8fa;
+      }
+      .content-left{
+          flex: 1;
+          min-width: 0;
+          padding-right: 14px;
+          .title{
+              font-size: 15px;
+              line-height: 1.45;
+              font-weight: 600;
+              color: #1f2329;
+              margin-bottom: 6px;
+              display: -webkit-box;
+              -webkit-line-clamp: 2;
+              -webkit-box-orient: vertical;
+              overflow: hidden;
           }
           span{
-              margin-top: 5px;
-              font-size: 13px;
-              color: #989898;
+              font-size: 12px;
+              color: #8f959e;
           }
       }
 
       .content-right{
-          flex: 2;
-          margin-left: 8px;
+          flex-shrink: 0;
           img{
-              width: 66px;
-              height: 66px;
+              width: 72px;
+              height: 72px;
+              border-radius: 6px;
+              object-fit: cover;
+              display: block;
           }
       }
   }
   .headers {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #f0f0f0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
   }
 
   .van-skeleton {
@@ -609,20 +728,52 @@ export default {
         height: 100%;
         // 头部文字和头像
         .popup-top{
-            margin-top: 60px;
+            margin-top: 64px;
+            margin-bottom: 28px;
             text-align: center;
-            img{
-                width: 80px;
-                height: 80px;
-                border-radius: 50%;
+            .avatar-wrapper{
+                position: relative;
+                display: inline-block;
+                width: 84px;
+                height: 84px;
+                cursor: pointer;
+                img{
+                    width: 84px;
+                    height: 84px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    border: 2px solid #ffffff;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+                    display: block;
+                }
+                .avatar-edit-badge{
+                    position: absolute;
+                    right: 0;
+                    bottom: 0;
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 50%;
+                    background: #0084ff;
+                    border: 2px solid #ffffff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-shadow: 0 2px 6px rgba(0, 132, 255, 0.35);
+                }
             }
-            div{
+            .popup-admin{
                 font-size: 18px;
-                font-weight: bold;
-                
-                margin: 10px 0px 30px 0px;
+                font-weight: 600;
+                margin: 12px 0 6px;
             }
-            
+            .avatar-tip{
+                font-size: 12px;
+                color: #0084ff;
+                cursor: pointer;
+            }
+            .avatar-file-input{
+                display: none;
+            }
         }
         // 下方索引列表
         .popup-list{
@@ -718,42 +869,48 @@ export default {
     }
     // Home页面轮播图模糊样式
     .footer{
-        position: relative;
-        z-index: 999;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 150px;
+        z-index: 2;
+        pointer-events: none;
     }
     .img{
         width: 100%;
-        height: 20vh;
-        position: absolute;
-        transform: translateY(150px);
+        height: 100%;
     }
-    // 悬浮球样式
+    // 悬浮球回到顶部按钮
     .ball{
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
         position: fixed;
-        right: 10px;
-        bottom: 50px;
-        border: 1px solid #cccccc;
+        right: 16px;
+        bottom: 28px;
+        z-index: 999;
         border-radius: 50%;
-        text-align: center;
-        line-height: 40px;
-        background-color: rgb(255, 250, 250);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        &:active{
+            transform: scale(0.94);
+        }
         .ball-icon{
-            border-radius: 50%;
-            height: 40px;
-            width: 40px;
-            color: black;
-            
+            color: #0084ff;
         }
     }
     // 上拉加载文案加icon
     .load{
         text-align: center;
-        height: 40px;
-        
-        background-color: white;
-        line-height: 40px;
+        padding: 14px 0 20px;
+        background-color: #ffffff;
     }
 
     .content-top{

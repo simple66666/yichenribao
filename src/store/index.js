@@ -3,6 +3,8 @@ import Vuex from 'vuex'
 
 Vue.use(Vuex)
 
+const DEFAULT_AVATAR = 'https://pica.zhimg.com/v2-46f9b4ae22f2ac98d3d19a7b6b829be7_l.jpg?source=8673f162'
+
 export default new Vuex.Store({
   // vuex中定义数据的地方
   state: {
@@ -10,7 +12,8 @@ export default new Vuex.Store({
     nowtime : '',
     EnterListAll: [],
     dayOrnight: '',
-    TextColor: ''
+    TextColor: '',
+    userAvatar: localStorage.getItem('userAvatar') || DEFAULT_AVATAR
   },
   // 相当于vue文件中的computed 计算属性
   getters: {
@@ -40,6 +43,15 @@ export default new Vuex.Store({
     // 获取收藏页面的全局数据
     setIsComment(state,payload){
 
+    },
+    // 更新用户头像并持久化到本地
+    setUserAvatar(state, payload){
+      state.userAvatar = payload
+      try {
+        localStorage.setItem('userAvatar', payload)
+      } catch (e) {
+        console.warn('保存头像到本地存储失败:', e)
+      }
     },
     // 获取白天黑夜变量
     setDayNight(state,payload){

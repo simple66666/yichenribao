@@ -10,8 +10,6 @@ import Review from '../components/Review.vue'
 import AdminDelete from '../components/AdminDelete.vue'
 // 5.导入第三方收集个人信息页面
 import Other from '../components/Other.vue'
-// 6.导入证照中心页面
-import Center from '../components/Center.vue'
 Vue.use(VueRouter)
 
 
@@ -58,12 +56,6 @@ const routes = [
     path: '/Other',
     name: 'Other',
     component: Other
-  },
-  // 证照中心
-  {
-    path: '/Center',
-    name: 'Center',
-    component: Center
   }
 ]
 

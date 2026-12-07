@@ -24,9 +24,9 @@ export default {
 </script>
 <style scoped>
 #app {
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
-  /* color: pink; */
+  overflow-x: hidden;
 }
 
 </style>

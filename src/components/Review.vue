@@ -69,7 +69,7 @@
     <div class="bottom-content">已显示全部内容</div>    
     <!-- 发表评论 -->
     <div class="discuss" @click="writeDiscuss">
-            <img src="https://pica.zhimg.com/v2-46f9b4ae22f2ac98d3d19a7b6b829be7_l.jpg?source=8673f162" alt="">
+            <img :src="userAvatar" alt="">
             <span>说说你的看法...</span>
     </div>
 
@@ -88,7 +88,11 @@
 </template>
 
 <script>
+import { mapState } from 'vuex'
 export default {
+    computed: {
+        ...mapState(['userAvatar'])
+    },
     created() {
         this.getId()
         this.getComments()

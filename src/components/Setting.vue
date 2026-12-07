@@ -42,7 +42,7 @@
 
       <div class="box4">
         <!-- 去好评 -->
-        <div class="list">
+        <div class="list" @click="openPraise">
           <div class="list-left">
             <div class="title">去好评</div>
           </div>
@@ -85,15 +85,6 @@
             <van-icon name="arrow" size="16"/>
           </div>
         </div>
-        <div class="list" @click="enterCenter">
-          <div class="list-left">
-            <div class="title">证照中心</div>
-          </div>
-
-          <div class="list-right-3">
-            <van-icon name="arrow" size="16"/>
-          </div>
-        </div>
         <div class="list">
           <div class="list-left">
             <div class="title">知乎协议</div>
@@ -110,12 +101,22 @@
       </div>
 
       <div class="footer-content">
-        当前版本：3.6.2(1262)
+        当前版本：v1.1.2
       </div>
 
 
       <!-- 分享面板(去吐槽) -->
-      <van-share-sheet v-model="showShare" title="立即分享给好友" :options="options" @select="share(index)"></van-share-sheet>
+      <van-share-sheet v-model="showShare" title="立即分享给好友" :options="options" @select="onShareSelect"></van-share-sheet>
+
+      <!-- 去好评评分弹出层 -->
+      <van-popup v-model="showPraise" class="adminId">
+        <div class="title-2">喜欢知乎日报吗？</div>
+        <div class="title-id">欢迎为我们打分，您的支持是我们前进的动力</div>
+        <div class="praise-rate">
+          <van-rate v-model="praiseScore" allow-half color="#ffd21e" void-icon="star" void-color="#e5e5e5" :size="26" />
+        </div>
+        <button class="content-btn" @click="submitPraise">提交好评</button>
+      </van-popup>
 
       <!-- 账号与安全点击 -->
       <!-- 点击账号与安全右侧弹出层 -->
@@ -248,6 +249,9 @@ export default {
       checked3: false,
       // 点击吐槽分享
       showShare: false,
+      // 点击去好评
+      showPraise: false,
+      praiseScore: 5,
       // 点击账号与安全
       show : false,
       // 点击隐私中心
@@ -341,76 +345,105 @@ export default {
     close_Returnfunction(){
       this.showReturnfunction = false
     },
-    enterCenter(){
-      this.$router.push('/Center')
+    // 去好评弹窗
+    openPraise(){
+      this.showPraise = true
+    },
+    submitPraise(){
+      this.showPraise = false
+      Toast.success(`感谢您的 ${this.praiseScore} 星好评！`)
+    },
+    // 去吐槽分享选择
+    onShareSelect(option){
+      Toast(`已选择：${option.name}`)
+      this.showShare = false
     }
   },
 }
 </script>
 
 <style lang="less" scoped>
+  .box{
+    padding: 10px 0 24px;
+  }
   .box2,.box3,.box4,.box5{
-    margin-bottom: 8px;
+    margin: 0 12px 10px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   }
   .list{
     display: flex;
+    align-items: center;
     width: 100%;
-    height: 50px;
-    border-bottom: 1px solid #ececec;
-    background: white;
+    min-height: 50px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    border-bottom: 1px solid #f2f2f2;
+    background: #ffffff;
     justify-content: space-between;
-    transition: all 0.5s;
+    transition: background-color 0.2s ease;
+    cursor: pointer;
+    &:last-child{
+      border-bottom: none;
+    }
     .list-left{
       font-size: 15px;
-      margin-left: 10px;
-      margin-top: 5px;
+      color: #222222;
       div:nth-child(2){
         color: #9c9c9c;
-        font-size: 13px;
-        
+        font-size: 12px;
+        margin-top: 2px;
       }
     }
     .list-right{
-      line-height: 55px;
-      margin-right: 15px;
+      display: flex;
+      align-items: center;
     }
   }
   .title{
-    line-height: 40px;
+    line-height: 1.4;
   }
   .list-right-3{
-    line-height: 50px;
-    margin-right: 15px;
-    color: #d5d5d5;
+    display: flex;
+    align-items: center;
+    color: #c8c9cc;
   }
-  .box3 .list:hover{
-    background-color: #e5e5e5;
-  }
-  .box4 .list:hover{
-    background-color: #e5e5e5;
-  }
+  .box3 .list:hover,
+  .box4 .list:hover,
   .box5 .list:hover{
-    background-color: #e5e5e5;
+    background-color: #f7f8fa;
   }
   .footerBtn{
+    margin: 12px 12px 0;
+    border-radius: 10px;
     color: #ee4241;
     text-align: center;
-    height: 50px;
-    line-height: 50px;
-    background-color: white;
-    font-weight: bold;
-    transition: all 0.5s;
+    height: 48px;
+    line-height: 48px;
+    background-color: #ffffff;
+    font-weight: 600;
+    font-size: 15px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    transition: background-color 0.2s ease;
+    cursor: pointer;
   }
   .footerBtn:hover{
-    background-color: #e5e5e5;
+    background-color: #f7f8fa;
   }
   .footer-content{
     height: 40px;
     line-height: 40px;
     text-align: center;
     color: #969696;
-    // background-color: pink;
-    font-size: 13px;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .praise-rate{
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
   }
 
   .popup{
