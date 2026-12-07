@@ -125,18 +125,14 @@ export default {
         },
         // 获取文章评论和点赞数量
         async getComments(){
-          const {data : res} = await this.$http.get('story/' + this.id + '/extra',{
-              params: this.id
-          })
+          const {data : res} = await this.$http.get('/story-extra/' + this.id)
         //   console.log(res);
           this.numComments = res.comments
           console.log('评论的数量是:',this.numComments);
         },
         // 获取文章短评内容
         async getCommentsList(){
-            const {data : res} = await this.$http.get('/story/' + this.id + '/short-comments',{
-                params: this.id
-            })
+            const {data : res} = await this.$http.get('/story/' + this.id + '/short-comments')
             // console.log(res);
             this.CommentsList = res.comments
             console.log(this.CommentsList);
@@ -144,9 +140,7 @@ export default {
         },
         // 获取长评内容
         async getLongCommentsList(){
-            const {data : res} = await this.$http.get('/story/' + this.id + '/long-comments',{
-                params: this.id
-            })
+            const {data : res} = await this.$http.get('/story/' + this.id + '/long-comments')
             // console.log(res);
             this.LongCommentsList = res.comments
             console.log('长评内容',this.LongCommentsList);

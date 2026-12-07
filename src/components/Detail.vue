@@ -145,13 +145,11 @@ export default {
     },
     // 获取页面数据
     async getContentList(){
-      const {data : res} = await this.$http.get('story/' + this.id,{
-          params: this.id
-      })
+      const {data : res} = await this.$http.get('/news/' + this.id)
       // 获取页面图片和图片标题内容
-      this.Content = res.story     
+      this.Content = res     
       // 获取html标签内容
-      this.html = res.story.body
+      this.html = res.body
       
     },
     // 点击收藏
@@ -199,9 +197,7 @@ export default {
     },
     // 获取文章评论和点赞数量
     async getLike_Comments(){
-      const {data : res} = await this.$http.get('story/' + this.id + '/extra',{
-          params: this.id
-      })
+      const {data : res} = await this.$http.get('/story-extra/' + this.id)
       // console.log(res);
       this.popularity = res.popularity
       this.comments = res.comments
@@ -215,7 +211,7 @@ export default {
       console.log('id是啥?',this.id);
     },
     async getContentLists(){
-            const { data: res} = await this.$http.get('/stories/latest')
+            const { data: res} = await this.$http.get('/news/latest')
             console.log(res);
             // 获取列表内容信息
             this.ListContent = res.stories
@@ -230,13 +226,11 @@ export default {
             // 获取当前日
             var day = parseInt(this.nowdate.slice(6,8))
             this.nowday = day > 9 ? day : '0' + day
-            const {data : res2} = await this.$http.get('story/' + this.id,{
-            params: this.id
-            })
-            this.Content = res2.story
+            const {data : res2} = await this.$http.get('/news/' + this.id)
+            this.Content = res2
             console.log('当前页面数据是:',this.Content);
             // 获取html标签内容
-            this.html = res2.story.body
+            this.html = res2.body
             // console.log('点击进入后页面的id值为',this.id);
             for(var i=0;i<this.ListContent.length;i++){
               if(this.id == this.ListContent[i].id){
@@ -293,27 +287,7 @@ export default {
     },
     // 加载更多数据
       async getMoreContentList(){
-          // 年份处理
-          var hday = this.nowday //number型
-          var hmonth = this.nowmonth //number型
-          var hday = hday - 1
-          if(hday < 1){
-              hday = 31
-              var hmonth = hmonth - 1
-              var hmonth = (hmonth > 9 ? hmonth : '0' + hmonth).toString()
-              // console.log('月份减一拉,month是什么看看',hmonth);
-          }
-          var day = (hday > 9 ? hday : '0' + hday).toString()   
-          var month = hmonth
-          var year = this.nowyear.toString()
-          // 日期拼接
-          var result = year + month + day
-          var dateHistory = result
-          // console.log('axios拼接日期的结果:',result);
-          // console.log(month);
-          const {data: res} = await this.$http.get('/stories/before/' + dateHistory,{
-              params: dateHistory
-          })
+          const {data: res} = await this.$http.get('/news/before/' + this.nowdate)
           console.log(res);
           // 判断数据是否存在
           if(res.stories.length > 0){

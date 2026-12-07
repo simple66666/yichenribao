@@ -232,7 +232,7 @@ export default {
     methods:{
         ...mapMutations(['setListContentAll','setTimeNow','setDayNight']),
         async getContentList(){
-            const { data: res} = await this.$http.get('/stories/latest')
+            const { data: res} = await this.$http.get('/news/latest')
             console.log(res);
             // 获取列表内容信息
             this.ListContent = res.stories
@@ -303,9 +303,7 @@ export default {
             // 获取内容列表的id
             console.log(id)
             var strId = id.toString()
-            const {data : res} = await this.$http.get('/story/' + strId,{
-                params: strId
-            })
+            const {data : res} = await this.$http.get('/news/' + strId)
             console.log(res)
             // 使用params传参更加安全
             this.$router.push({path:'/Detail/:id',query: {contentId: id}})
@@ -338,28 +336,7 @@ export default {
         },
         // 触底加载更多数据
         async getMoreContentList(){
-            // 年份处理
-            var hday = this.nowday //number型
-            var hmonth = this.nowmonth //number型
-
-            var hday = hday - 1
-            if(hday < 1){
-                hday = 30
-                var hmonth = hmonth - 1
-                var hmonth = (hmonth > 9 ? hmonth : '0' + hmonth).toString()
-                console.log('月份减一拉,month是什么看看',hmonth);
-            }
-            var day = (hday > 9 ? hday : '0' + hday).toString()   
-            var month = hmonth
-            var year = this.nowyear.toString()
-            // 日期拼接
-            var result = year + month + day
-            var dateHistory = result
-            console.log('axios拼接日期的结果:',result);
-            // console.log(month);
-            const {data: res} = await this.$http.get('/stories/before/' + dateHistory,{
-                params: dateHistory
-            })
+            const {data: res} = await this.$http.get('/news/before/' + this.nowdate)
             console.log(res);
             // 判断数据是否存在
             if(res.stories.length > 0){
