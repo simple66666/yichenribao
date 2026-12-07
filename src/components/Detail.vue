@@ -377,9 +377,30 @@ export default {
     }
   }
   .content-top{
-    margin-bottom: 95px;
-    transform: translateY(70px);
-    
+    padding-bottom: 72px;
+    ::v-deep .headline,
+    ::v-deep .img-place-holder {
+      display: none !important;
+      height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    ::v-deep .content-inner {
+      background-color: #ffffff;
+      color: #333333;
+      padding-top: 12px;
+    }
+    ::v-deep .question-title,
+    ::v-deep .meta .author {
+      color: #1a1a1a;
+    }
+    ::v-deep .content {
+      color: #333333;
+    }
+    ::v-deep .view-more a {
+      color: #0084ff;
+      background-color: #f4f5f7;
+    }
   }
   .bottom{
     display: flex;
@@ -452,6 +473,34 @@ export default {
     .swiper{
       background-color: #121212;
     }
+    .content-top{
+      ::v-deep .content-inner {
+        background-color: #121212 !important;
+        color: #d4d4d8;
+      }
+      ::v-deep .question-title,
+      ::v-deep .meta .author {
+        color: #f2f2f2;
+      }
+      ::v-deep .meta .bio {
+        color: #9ca3af;
+      }
+      ::v-deep .content,
+      ::v-deep .content p {
+        color: #d4d4d8;
+      }
+      ::v-deep .content blockquote {
+        color: #a1a1aa;
+        border-left-color: #3a3a3c;
+      }
+      ::v-deep .question + .question {
+        border-top-color: #242426;
+      }
+      ::v-deep .view-more a {
+        color: #4da6ff;
+        background-color: #1e1e20;
+      }
+    }
     .bottom{
       background-color: rgba(28, 28, 30, 0.96);
       border-top-color: #2c2c2e;
@@ -485,22 +534,14 @@ export default {
         height: 100%;
     }
 
-    .content-inner{
-      background-color: pink;
-    }
-
     .van-share-sheet__options{
       transform: translateX(100px);
     }
-</style>>
+</style>
 
 <style>
 @import "../assets/css/Detail.css";
-/* @import "../assets/css/Night.css" */
-  .content-inner{
-      background-color: black;
-    }
-    .headline{
-      border: none;
-    }
+  .headline{
+    border: none;
+  }
 </style>
