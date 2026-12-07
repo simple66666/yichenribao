@@ -1,5 +1,5 @@
 <template>
-  <div class="box">
+  <div class="box" :class="{ 'is-dark': isDark }">
       <!-- 轮播图 -->
       <div class="swiper">
           <van-swipe class="my-swipe" @change="change" :initial-swipe="inde" ref="swipe" :show-indicators="false">
@@ -29,34 +29,26 @@
       </div>
       
       <!-- 底部操作栏 -->
-      <div class="bottom" v-if="EnterListAll.length">
+      <div class="bottom">
         <!-- 返回键 -->
-        <router-link to="/home">
-          <div class="bottom-icon-1">
-            <van-icon name="arrow-left" size="17px"/>         
-          </div>
+        <router-link to="/home" class="bottom-item bottom-back">
+          <van-icon name="arrow-left" size="20px"/>
         </router-link>
+        <div class="bottom-divider"></div>
         <!-- 评论 -->
-        <div class="bottom-icon-2" @click="enterComments">
-          <van-icon name="chat-o" :badge="this.comments" size="17px"/>
-        </div>
-        <!-- 点赞 -->
-        <div class="bottom-icon-2" @click="giveLike">
-          <van-icon name="good-job-o" size="17px" :badge="this.popularity" v-if="this.flag1"/>
-          <van-icon name="good-job" size="17px" :badge="this.popularity + 1" color="skyblue" v-if="!this.flag1"/>
-        </div>
-        <!-- 收藏 -->
-        <div class="bottom-icon-2" @click="collectArticle">
-          <van-icon name="star-o" size="17px" v-if="EnterListAll[0][this.indexNum].isComment == 1" />
-          <van-icon name="star" v-else color="skyblue"/>       
+        <div class="bottom-item" @click="enterComments">
+          <van-icon name="chat-o" size="20px"/>
+          <span class="bottom-label">评论</span>
+          <span class="bottom-badge" v-if="comments > 0">{{ comments }}</span>
         </div>
         <!-- 分享 -->
-        <div class="bottom-icon-2" @click="showShare = true">
-          <van-icon name="share-o" size="17px"/>
+        <div class="bottom-item" @click="showShare = true">
+          <van-icon name="share-o" size="20px"/>
+          <span class="bottom-label">分享</span>
         </div>
       </div>
       <!-- 分享面板 -->
-      <van-share-sheet v-model="showShare" title="立即分享给好友" :options="options" @select="share(index)"></van-share-sheet>
+      <van-share-sheet v-model="showShare" title="立即分享给好友" :options="options" @select="onSelect"></van-share-sheet>
   </div>
 </template>
 
@@ -76,7 +68,7 @@ export default {
     console.log('yanse',this.dayOrnight);
   },
   computed:{
-    ...mapState(['ListContentAll','EnterListAll','dayOrnight','TextColor'])
+    ...mapState(['ListContentAll','EnterListAll','dayOrnight','TextColor','isDark'])
   },
   data(){
     return{
@@ -347,13 +339,12 @@ export default {
 }
 
 .swiper{
-  background-color: pink !important;
+  background-color: #ffffff;
 }
 
 .box{
-  
-  background-color: pink !important;
-  
+  background-color: #ffffff;
+  min-height: 100vh;
 }
 ::v-deep .view-more a {
   color: #fff;
@@ -389,33 +380,89 @@ export default {
   }
   .bottom{
     display: flex;
+    align-items: center;
     width: 100%;
-    height: 40px;
+    height: 52px;
     bottom: 0;
+    left: 0;
+    right: 0;
     position: fixed;
-    background-color: #f6f6f6;
-    text-align: center;
+    z-index: 1000;
+    background-color: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #f0f0f0;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+    padding: 0 8px;
     box-sizing: border-box;
-    line-height: 35px;
-    transform: translateY(1px);
-    
-    .bottom-icon-1{
+
+    .bottom-item{
       flex: 1;
-      width: 40px;
-      border-right: 1px solid #000000;
-      margin: 5px 0px 5px 0px;
-      // margin-right: 50px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: #333333;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      &:active{
+        color: #0084ff;
+      }
+      .bottom-label{
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .bottom-badge{
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1;
+        padding: 3px 6px;
+        border-radius: 999px;
+        background-color: rgba(0, 132, 255, 0.12);
+        color: #0084ff;
+      }
     }
-    .bottom-icon-2{
-      flex: 2;
-      margin: 5px 0px 5px 0px;
+    .bottom-back{
+      flex: 0 0 56px;
+      color: #333333;
     }
-    .van-info{
-      background-color: #f6f6f6;
-      border: 0px;
-      color: black;
-      transform: translate(22px,-5px);
-      text-align: left;
+    .bottom-divider{
+      width: 1px;
+      height: 20px;
+      background-color: #e5e7eb;
+      margin-right: 4px;
+    }
+    ::v-deep .van-info{
+      background-color: #0084ff;
+      color: #ffffff;
+      font-size: 10px;
+      min-width: 16px;
+      line-height: 14px;
+      padding: 0 4px;
+      border: 1.5px solid #ffffff;
+    }
+  }
+
+  .box.is-dark{
+    background-color: #121212;
+    color: #e5e5e5;
+    .swiper{
+      background-color: #121212;
+    }
+    .bottom{
+      background-color: rgba(28, 28, 30, 0.96);
+      border-top-color: #2c2c2e;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.4);
+      .bottom-item,
+      .bottom-back{
+        color: #e5e5e5;
+      }
+      .bottom-divider{
+        background-color: #3a3a3c;
+      }
+      ::v-deep .van-info{
+        border-color: #1c1c1e;
+      }
     }
   }
 

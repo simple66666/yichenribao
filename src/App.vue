@@ -1,5 +1,5 @@
 <template>
-  <div id="app" :style="`background:${this.dayOrnight}; color:${this.TextColor};`">
+  <div id="app" :class="{ 'dark-mode': isDark }">
     <!-- 路由占位符 -->
     <router-view></router-view>
   </div>
@@ -18,7 +18,7 @@ export default {
     
   },
   computed:{
-    ...mapState(['dayOrnight','TextColor'])
+    ...mapState(['dayOrnight','TextColor','isDark'])
   },
 }
 </script>
@@ -27,6 +27,13 @@ export default {
   width: 100%;
   min-height: 100vh;
   overflow-x: hidden;
+  background-color: #ffffff;
+  color: #1a1a1a;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+#app.dark-mode {
+  background-color: #121212;
+  color: #e5e5e5;
 }
 
 </style>

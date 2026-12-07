@@ -4,6 +4,7 @@ import Vuex from 'vuex'
 Vue.use(Vuex)
 
 const DEFAULT_AVATAR = 'https://pica.zhimg.com/v2-46f9b4ae22f2ac98d3d19a7b6b829be7_l.jpg?source=8673f162'
+const savedDark = localStorage.getItem('isDark') === 'true'
 
 export default new Vuex.Store({
   // vuex中定义数据的地方
@@ -11,9 +12,11 @@ export default new Vuex.Store({
     ListContentAll: [],
     nowtime : '',
     EnterListAll: [],
-    dayOrnight: '',
-    TextColor: '',
-    userAvatar: localStorage.getItem('userAvatar') || DEFAULT_AVATAR
+    isDark: savedDark,
+    dayOrnight: savedDark ? '#000000' : '#F6F6F6',
+    TextColor: savedDark ? '#e5e5e5' : '#000000',
+    userAvatar: localStorage.getItem('userAvatar') || DEFAULT_AVATAR,
+    userNickname: localStorage.getItem('userNickname') || '天'
   },
   // 相当于vue文件中的computed 计算属性
   getters: {
@@ -53,18 +56,25 @@ export default new Vuex.Store({
         console.warn('保存头像到本地存储失败:', e)
       }
     },
-    // 获取白天黑夜变量
+    // 更新用户昵称并持久化到本地
+    setUserNickname(state, payload){
+      state.userNickname = payload
+      try {
+        localStorage.setItem('userNickname', payload)
+      } catch (e) {
+        console.warn('保存昵称到本地存储失败:', e)
+      }
+    },
+    // 切换白天/黑夜模式
     setDayNight(state,payload){
       state.dayOrnight = payload
-      // 白天
-      if(state.dayOrnight == '#F6F6F6'){
-        state.TextColor = '#000000'
-        console.log('字体颜色',state.TextColor);
-      }
-      // 黑夜
-      else if(state.dayOrnight == '#000000'){
-        state.TextColor = '#cccccc'
-        console.log('字体颜色',state.TextColor);
+      const dark = payload === '#000000'
+      state.isDark = dark
+      state.TextColor = dark ? '#e5e5e5' : '#000000'
+      try {
+        localStorage.setItem('isDark', String(dark))
+      } catch (e) {
+        console.warn('保存主题模式失败:', e)
       }
     },
     // 获取黑色模式的字体颜色

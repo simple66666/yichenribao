@@ -1,5 +1,5 @@
 <template>
-  <div class="box">
+  <div class="box" :class="{ 'is-dark': isDark }">
     <van-pull-refresh v-model="refreshing" @refresh="onRefresh">
       <div class="header">
           <!-- 头部导航栏 -->
@@ -73,20 +73,20 @@
     </van-pull-refresh>
     <!-- 上拉加载提示 -->
     <div class="load">
-        <van-loading size="24px" :style="`background:${this.dayOrnight}; color:${this.TextColor};`">加载中...</van-loading>
+        <van-loading size="24px" :color="isDark ? '#8e8e93' : '#969799'">加载中...</van-loading>
     </div>
      <!-- 点击头像右侧弹出层 -->
-     <van-popup v-model="show" position="right" :style="`background:${this.dayOrnight}; color:${this.TextColor};`"  closeable
-  close-icon-position="top-left" class="popup" close-icon="arrow-left" >
+     <van-popup v-model="show" position="right" :class="['popup', { 'is-dark': isDark }]" closeable
+  close-icon-position="top-left" close-icon="arrow-left" >
      <div class="popup-top">
-        <div class="avatar-wrapper" @click="triggerAvatarUpload" title="点击更换头像">
+        <div class="avatar-wrapper">
             <img :src="userAvatar" alt="用户头像">
-            <span class="avatar-edit-badge">
+            <span class="avatar-edit-badge" @click="triggerAvatarUpload" title="更换头像">
                 <van-icon name="photograph" size="14" color="#fff" />
             </span>
         </div>
-        <div class="popup-admin">天</div>
-        <div class="avatar-tip" @click="triggerAvatarUpload">点击更换头像</div>
+        <div class="popup-admin">{{ userNickname }}</div>
+        <div class="avatar-tip" @click="openNicknameDialog">点击更换昵称</div>
         <input
             ref="avatarInput"
             type="file"
@@ -95,23 +95,9 @@
             @change="onAvatarChange"
         >
      </div>
-     <!-- 我的收藏 -->
-     <div class="popup-list" @click="showPopup2">
-        <span>我的收藏</span>
-        <span class="right">
-            <van-icon name="arrow" />
-        </span>
-     </div>
-     <!-- 消息中心 -->
-     <div class="popup-list" @click="showPopup3">
-        <span>消息中心</span>
-        <span class="right">
-            <van-icon name="arrow" />
-        </span>
-     </div>
      <div class="popup-bottom">
         <!-- 夜间模式  -->
-        <div class="night" v-if="this.show3 == true" @click="showDayOrNight">
+        <div class="night" v-if="!isDark" @click="showDayOrNight">
             <div>
                 <img src="../assets/night.png" alt="">
             </div>
@@ -133,33 +119,27 @@
         </div>
      </div>
      </van-popup>
-     
-    <div v-if="isCommentList.length">
-        <!-- 点击我的收藏右侧弹出层 -->
-    <van-popup v-model="show2" position="right" :style="{ width: '100%' ,height: '100%',background: '#f6f6f6'}"  closeable
-    close-icon-position="top-left" class="popup" close-icon="arrow-left" >
-        <div class="pop-title">收藏</div>
-        <div class="pop-list" v-for="(item,index) in isCommentList" :key="index" @click="enterList(item.id)">
-            <div class="pop-list-left">
-                <div class="list-title">{{item.title}}</div>
-            </div>
-            <div class="pop-list-right">
-                <img :src="item.images" alt="">
-            </div>
+
+    <!-- 更换昵称弹窗 -->
+    <van-popup v-model="showNickname" :class="['nickname-dialog', { 'is-dark': isDark }]" round>
+        <div class="nickname-title">更换昵称</div>
+        <input
+            v-model.trim="nicknameDraft"
+            type="text"
+            maxlength="16"
+            placeholder="请输入新昵称"
+            class="nickname-input"
+            @keyup.enter="saveNickname"
+        >
+        <div class="nickname-actions">
+            <button class="nickname-btn cancel" @click="showNickname = false">取消</button>
+            <button class="nickname-btn confirm" @click="saveNickname">确定</button>
         </div>
-        <div class="list-none">没有更多内容</div>
-    </van-popup>
-     </div>
-        
-    <!-- 点击我的消息右侧弹出层 -->
-    <van-popup v-model="show4" position="right" :style="{ width: '100%' ,height: '100%',background: '#f6f6f6'}"  closeable
-    close-icon-position="top-left" class="popup" close-icon="arrow-left" >
-        <div class="pop-title">消息中心</div>
     </van-popup>
 
     <!-- 点击设置右侧弹出层  -->
-    <van-popup v-model="show5" position="right" :style="{ width: '100%' ,height: '100%',background: '#F6F6F6'}"  closeable
-    close-icon-position="top-left" class="popup" close-icon="arrow-left" >
+    <van-popup v-model="show5" position="right" :class="['popup', 'setting-popup', { 'is-dark': isDark }]" closeable
+    close-icon-position="top-left" close-icon="arrow-left" >
         <div class="pop-title">设置</div>
         <setting></setting>
     </van-popup>
@@ -197,7 +177,7 @@ export default {
     },
     // 计算属性
     computed:{
-    ...mapState(['ListContentAll','nowtime','EnterListAll','dayOrnight','TextColor','userAvatar'])
+    ...mapState(['ListContentAll','nowtime','EnterListAll','dayOrnight','TextColor','isDark','userAvatar','userNickname'])
     },
     data(){
         return {
@@ -222,20 +202,15 @@ export default {
             flag : true,
             // 点击头像弹出层
             show: false,
-            // 点击我的收藏弹出层
-            show2: false,
+            // 更换昵称弹窗
+            showNickname: false,
+            nicknameDraft: '',
             // 下拉刷新
             loading: false,
             finished: false,
             refreshing: false,
             // 轮播图
             current: 0,
-            // 存放收藏内容
-            isCommentList: [],
-            // 日夜模式
-            show3: true,
-            // 消息中心更新
-            show4: false,
             // 设置
             show5: false,
             // 距离顶部的距离
@@ -245,7 +220,7 @@ export default {
         }
     },
     methods:{
-        ...mapMutations(['setListContentAll','setTimeNow','setDayNight','setUserAvatar']),
+        ...mapMutations(['setListContentAll','setTimeNow','setDayNight','setUserAvatar','setUserNickname']),
         async getContentList(){
             const { data: res} = await this.$http.get('/news/latest')
             console.log(res);
@@ -399,31 +374,21 @@ export default {
         showPopup(){
             this.show = true
         },
-        // 在这定义收藏数据显示
-        showPopup2(){
-            console.log('所有收藏页面的数据是:',this.isCommentList);
-            if(this.EnterListAll[0].length > 0){
-                this.show2 = true
-                console.log(this.EnterListAll[0]);
-                for(var i=0;i<this.EnterListAll[0].length;i++){
-                    if(this.EnterListAll[0][i].isComment == 2){
-                        this.isCommentList.push(this.EnterListAll[0][i])
-                        this.isCommentList = [...new Set(this.isCommentList)]
-                    }
-                }
-                console.log('所有收藏页面的数据是:',this.isCommentList);
-            }
-            else{
-                this.show2 = false
-                Toast({
-                    message: '暂无收藏内容',
-                    position: 'bottom',
-                });
-            }
+        // 打开更换昵称弹窗
+        openNicknameDialog(){
+            this.nicknameDraft = this.userNickname
+            this.showNickname = true
         },
-        // 消息中心
-        showPopup3(){
-            this.show4 = true
+        // 保存新昵称
+        saveNickname(){
+            const nextName = (this.nicknameDraft || '').trim()
+            if (!nextName) {
+                Toast('昵称不能为空')
+                return
+            }
+            this.setUserNickname(nextName)
+            this.showNickname = false
+            Toast.success('昵称已更新')
         },
         // 下拉刷新
         onLoad() {
@@ -447,21 +412,12 @@ export default {
             this.onLoad();
         },
         showDayOrNight(){   
-            this.show3 = !this.show3  
-
-            if(this.show3 == true){
+            if(this.isDark){
                 this.setDayNight('#F6F6F6')
-                // console.log(this.dayOrnight,123);
-                // console.log(this.show3);
-                // console.log('123',this.TextColor);
             }
             else{                
                 this.setDayNight('#000000')    
-                // console.log(this.dayOrnight);
-                // console.log(this.show3);
-                // console.log('123',this.TextColor);
             }
-
         },
         showPopup5(){
             this.show5 = true
@@ -723,7 +679,8 @@ export default {
     }
 
     .popup{
-        color: black;
+        color: #1a1a1a;
+        background-color: #ffffff;
         width: 100%;
         height: 100%;
         // 头部文字和头像
@@ -736,7 +693,6 @@ export default {
                 display: inline-block;
                 width: 84px;
                 height: 84px;
-                cursor: pointer;
                 img{
                     width: 84px;
                     height: 84px;
@@ -759,6 +715,7 @@ export default {
                     align-items: center;
                     justify-content: center;
                     box-shadow: 0 2px 6px rgba(0, 132, 255, 0.35);
+                    cursor: pointer;
                 }
             }
             .popup-admin{
@@ -935,5 +892,147 @@ export default {
 
     
     
+    .setting-popup{
+        background-color: #f6f6f6;
+    }
+    .nickname-dialog{
+        width: 80%;
+        max-width: 320px;
+        padding: 20px 18px 16px;
+        box-sizing: border-box;
+        background-color: #ffffff;
+        color: #1a1a1a;
+        .nickname-title{
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .nickname-input{
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            box-sizing: border-box;
+            border: 1px solid #dcdfe6;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background-color: #f9fafb;
+            color: #1a1a1a;
+            &:focus{
+                border-color: #0084ff;
+                background-color: #ffffff;
+            }
+        }
+        .nickname-actions{
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+            .nickname-btn{
+                flex: 1;
+                height: 36px;
+                border-radius: 8px;
+                border: none;
+                font-size: 14px;
+                cursor: pointer;
+                &.cancel{
+                    background-color: #f2f3f5;
+                    color: #606266;
+                }
+                &.confirm{
+                    background-color: #0084ff;
+                    color: #ffffff;
+                }
+            }
+        }
+        &.is-dark{
+            background-color: #1e1e20;
+            color: #f2f2f2;
+            .nickname-input{
+                background-color: #2c2c2e;
+                border-color: #3a3a3c;
+                color: #f2f2f2;
+            }
+            .nickname-actions .nickname-btn.cancel{
+                background-color: #2c2c2e;
+                color: #d1d5db;
+            }
+        }
+    }
+
+    // 夜间模式全局适配（主页、顶部栏、列表、悬浮球、侧边栏）
+    .box.is-dark{
+        background-color: #121212;
+        color: #e5e5e5;
+        .header{
+            ::v-deep .van-nav-bar{
+                background-color: #1c1c1e;
+                box-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+            }
+            ::v-deep .van-hairline--bottom::after{
+                border-bottom-color: #2c2c2e;
+            }
+        }
+        .header-left{
+            border-right-color: #3a3a3c;
+            .header-day{
+                color: #f2f2f2;
+            }
+            .header-month{
+                color: #9ca3af;
+            }
+        }
+        .header-left-2{
+            color: #f2f2f2;
+        }
+        .headers{
+            border-color: #3a3a3c;
+        }
+        .content-list{
+            background-color: #121212;
+            border-bottom-color: #242426;
+            &:active{
+                background-color: #1e1e20;
+            }
+            .content-left{
+                .title{
+                    color: #ececec;
+                }
+                span{
+                    color: #8e8e93;
+                }
+            }
+        }
+        .load{
+            background-color: #121212;
+            ::v-deep .van-loading__text{
+                color: #8e8e93;
+            }
+        }
+        .ball{
+            background-color: rgba(36, 36, 38, 0.94);
+            border-color: #3a3a3c;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+            .ball-icon{
+                color: #4da6ff;
+            }
+        }
+    }
+    .popup.is-dark{
+        background-color: #1c1c1e;
+        color: #f2f2f2;
+        .pop-title{
+            background-color: #1c1c1e;
+            color: #f2f2f2;
+            border-bottom-color: #2c2c2e;
+        }
+        ::v-deep .van-popup__close-icon{
+            color: #e5e5e5;
+        }
+    }
+    .setting-popup.is-dark{
+        background-color: #121212;
+    }
 </style>>
 
